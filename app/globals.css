@@ -11,6 +11,7 @@
   --on-surface: #0f172a;
   --secondary: #576071;
   --primary: #003dbb;
+  --primary-soft: #70a0ff;
   --primary-container: #2355e0;
   --primary-container-soft: #DCE1FF;
   --primary-hover: #1a46bf;
@@ -56,6 +57,7 @@
 @theme inline {
   --color-page-canvas: var(--page-canvas);
   --color-surface: var(--surface);
+  --color-primary-soft: var(--primary-soft);
   --color-surface-dim: var(--surface-dim);
   --color-on-surface: var(--on-surface);
   --color-primary-container: var(--primary-container);

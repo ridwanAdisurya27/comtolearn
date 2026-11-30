@@ -13,6 +13,7 @@
     "@better-auth/mongo-adapter": "^1.7.19",
     "better-auth": "^1.7.19",
     "class-variance-authority": "^0.7.1",
+    "cloudinary": "^2.11.0",
     "cn": "^0.5.2",
     "lucide": "^1.70.0",
     "lucide-react": "^1.70.0",

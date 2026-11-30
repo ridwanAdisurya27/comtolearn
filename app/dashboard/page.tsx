@@ -1,22 +1,29 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { RequireLogin } from "@/components/dashboard/require-login";
 import { requireSession } from "@/lib/session";
+import { getProfile } from "@/lib/models/user-profile";
+import { DashboardView } from "@/components/views/DashboardView";
 
-
-// untuk komponen yang membutuhkan data pakai async function
-async function Greeting() {
+async function DashboardContent() {
   const session = await requireSession();
-  return <h1>Welcome, {session.user.name}</h1>;
+  const profile = await getProfile(session.user.id);
+
+  // redirect hanya jika pengguna memang terdata sebagai user baru yang belum onboarding
+  if (profile?.isNewUser === true) {
+    redirect("/new-user");
+  }
+
+  return <DashboardView user={session.user} profile={profile} />;
 }
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<p>Loading...</p>}>
+    <Suspense
+      fallback={<p className="p-6 text-sm text-secondary">Memuat dasbor...</p>}
+    >
       <RequireLogin>
-        <main>
-          <Greeting />
-          <p>Find a community that matches your interest.</p>
-        </main>
+        <DashboardContent />
       </RequireLogin>
     </Suspense>
   );

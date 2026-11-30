@@ -3,11 +3,6 @@
 import { useState } from "react";
 import type { UserProfileData } from "./user-profile-popover";
 
-export interface ChatReaction {
-  emoji: string;
-  count: number;
-}
-
 export interface ChatMessageItem {
   id: string | number;
   type: "incoming" | "outgoing";
@@ -21,12 +16,19 @@ export interface ChatMessageItem {
   };
   commandSnippet?: string;
   postscript?: string;
-  reactions?: ChatReaction[];
 }
 
 interface IncomingBubbleProps {
   message: ChatMessageItem;
   onAvatarClick: (user: UserProfileData) => void;
+}
+
+function initials(name: string): string {
+  return name
+    .split(" ")
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
 }
 
 export function IncomingChatBubble({ message, onAvatarClick }: IncomingBubbleProps) {
@@ -53,11 +55,16 @@ export function IncomingChatBubble({ message, onAvatarClick }: IncomingBubblePro
         className="relative shrink-0 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2355E0] rounded-full"
       >
         <div
-          className={`w-10 h-10 rounded-full ${
-            message.sender.avatarBg || "bg-[#2355E0]"
+          className={`w-10 h-10 rounded-full ${ message.sender.avatar ? "" : message.sender.avatarBg || "bg-blue"
           } text-white flex items-center justify-center font-bold text-sm tracking-wider shadow-xs group-hover:scale-105 transition-transform`}
         >
-          {message.sender.avatar}
+          {message.sender.avatar ? 
+          (<img
+            src={message.sender.avatar}
+            alt={message.sender.name}
+            className="w-full h-full object-cover"
+          />)
+        : initials(message.sender.name)}
         </div>
         <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full" />
       </button>
@@ -113,21 +120,6 @@ export function IncomingChatBubble({ message, onAvatarClick }: IncomingBubblePro
             <span className="text-[11px] text-[#5B6478]">{message.time}</span>
           </div>
         </div>
-
-        {/* Reactions */}
-        {message.reactions && message.reactions.length > 0 && (
-          <div className="flex items-center space-x-1.5 mt-2">
-            {message.reactions.map((r, i) => (
-              <span
-                key={i}
-                className="inline-flex items-center space-x-1 bg-white border border-[#DDE2EC] px-2 py-0.5 rounded-full text-xs text-[#101828] shadow-xs"
-              >
-                <span>{r.emoji}</span>
-                <span className="font-semibold text-[11px]">{r.count}</span>
-              </span>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );
@@ -161,4 +153,3 @@ export function OutgoingChatBubble({ message }: OutgoingBubbleProps) {
     </div>
   );
 }
-

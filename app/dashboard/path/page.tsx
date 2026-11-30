@@ -12,8 +12,10 @@ import {
   ExternalLink,
   FileText,
   Lock,
+  Pencil,
   PlayCircle,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export default function LearningPathPage() {
   const modules = [
@@ -77,6 +79,9 @@ export default function LearningPathPage() {
           <span className="bg-accent-soft text-primary-container text-[10px] font-bold px-2 py-0.5 rounded-full border border-primary-container/20">
             Path Aktif
           </span>
+          <Link href="/dashboard/path/edit">
+            <Button variant={"outline"}> <Pencil/> Edit Path </Button>
+          </Link>
         </div>
 
         <div className="flex items-center space-x-3">

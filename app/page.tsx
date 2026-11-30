@@ -42,12 +42,6 @@ export default function Home() {
             >
               Cara Kerja
             </a>
-            <a
-              className="text-sm font-semibold text-black hover:text-primary-container transition-colors"
-              href="#trust-system"
-            >
-              Keamanan
-            </a> 
           </nav>
 
           {/* Action CTA */}
@@ -295,7 +289,7 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Cards Grid */}
+            {/* Cards Grid  : Lakukan perbaikan disini!*/ }
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {/* Card 1 */}
               <div className="bg-white rounded-3xl p-6 border border-line hover:border-primary-container/40 hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">

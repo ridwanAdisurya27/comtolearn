@@ -1,28 +1,34 @@
-import { GuildRail } from "./components/guild-rail";
-import { ChannelSidebar } from "./components/channel-sidebar";
-import { MemberSidebar } from "./components/member-sidebar";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
+import { GuildRail } from "@/components/dashboard/guild-rail";
+import { ChannelSidebar } from "@/components/dashboard/channel-sidebar";
+import { MemberSidebar } from "@/components/dashboard/member-sidebar";
+import { MemberSidebarProvider } from "@/context/member-sidebar-context";
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const session = await auth.api.getSession({ headers: await headers() });
+  const userId = session?.user?.id ?? "";
   return (
-    <div className="bg-surface text-on-surface font-sans select-none overflow-hidden h-screen w-screen flex antialiased">
-      {/* Rail Komunitas */}
-      <GuildRail />
+    <MemberSidebarProvider>
+      <div className="bg-surface text-on-surface font-sans select-none overflow-hidden h-screen w-screen flex antialiased">
+        {/* Rail Komunitas */}
+        <GuildRail />
 
-      {/* Saluran & Menu Guild */}
-      <ChannelSidebar />
+        {/* Saluran & Menu Guild */}
+        <ChannelSidebar />
 
-      {/* Dynamic Content: /dashboard (Chat) or /dashboard/path (Learning Path) */}
-      <main className="flex-1 bg-surface flex flex-col min-w-0 h-full overflow-hidden">
-        {children}
-      </main>
+        {/* Dynamic Content: /dashboard (Chat) or /dashboard/path (Learning Path) */}
+        <main className="flex-1 bg-surface flex flex-col min-w-0 h-full overflow-hidden">
+          {children}
+        </main>
 
-      {/* Anggota Guild */}
-      <MemberSidebar />
-    </div>
+        {/* Anggota Guild */}
+        <MemberSidebar currentUserId={userId} />
+      </div>
+    </MemberSidebarProvider>
   );
 }
-

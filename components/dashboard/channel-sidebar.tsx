@@ -1,20 +1,44 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import type { Community } from "@/lib/types/community";
 import {
   Map,
   MessageCircle,
   Settings,
 } from "lucide-react";
+import { useState, useEffect } from "react";
 
 export function ChannelSidebar() {
   const pathname = usePathname();
-  if (pathname === "/dashboard/search") return null;
-
-  const isChatView = pathname === "/dashboard/chat" || pathname === "/dashboard";
-  const isPathView = pathname === "/dashboard/path";
-
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const [currentCommunity, setCurrentCommunity] = useState<Community | null>(null);
+  // active community is the one in the URL query ?c=
+  const activeCommunityId = searchParams.get("c");
+  useEffect(() => {
+    if (!activeCommunityId) {
+      setCurrentCommunity(null);
+      return;
+    }
+      fetch("/api/user/communities")
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.communities) {
+          const found = data.communities.find(
+            (c: Community) => c.communityId === activeCommunityId
+          );
+            setCurrentCommunity(found ?? null);
+          }
+        })
+        .catch(console.error);
+  }, [pathname, activeCommunityId]); // re-fetch when pathname changes so joining a new one updates the rail
+  if (pathname === "/dashboard/search" || pathname === "/dashboard") return null;
+  const chatLink = activeCommunityId ? `/dashboard/chat?c=${activeCommunityId}` : "/dashboard/chat";
+  const pathLink = activeCommunityId ? `/dashboard/path?c=${activeCommunityId}` : "/dashboard/path";
+  const isChatView = pathname === `/dashboard/chat`;
+  const isPathView = pathname === `/dashboard/path`;
   return (
     <aside
       aria-label="Daftar Saluran Komunitas"
@@ -26,18 +50,12 @@ export function ChannelSidebar() {
           <div className="flex items-center justify-between font-semibold">
             <div className="flex items-center space-x-1.5 truncate">
               <span className="truncate text-sm font-bold tracking-tight">
-                UKM Robotika &amp; IoT
-              </span>
-              <span
-                className="material-symbols-outlined text-primary-container text-[17px] shrink-0"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                verified
+                {currentCommunity?.name ?? "Nama Komunitas"}
               </span>
             </div>
             <Settings className="w-4 h-4 text-secondary" />
           </div>
-            <p className="text-[10px]">Ini Deskripsi</p>
+            <p className="text-[10px]">{currentCommunity?.bio.slice(0,30).concat("...") ?? "Bio Komunitas"}</p>
         </header>
 
         {/* Navigation Categories */}
@@ -46,7 +64,7 @@ export function ChannelSidebar() {
           <div>
             <div className="space-y-0.5">
               <Link
-                href="/dashboard/chat"
+                href={chatLink}
                 className={`w-full flex items-center px-2 py-1.5 rounded text-xs transition-colors ${
                   isChatView
                     ? "bg-accent-soft text-primary-container font-semibold border-l-2 border-primary-container"
@@ -57,7 +75,7 @@ export function ChannelSidebar() {
                 <span className="truncate">Diskusi Chat</span>
               </Link>
               <Link
-                href="/dashboard/path"
+                href={pathLink}
                 className={`w-full flex items-center px-2 py-1.5 rounded text-xs transition-colors ${
                   isPathView
                     ? "bg-accent-soft text-primary-container font-semibold border-l-2 border-primary-container"
@@ -66,9 +84,6 @@ export function ChannelSidebar() {
               >
                 <Map className="w-4 h-4 mr-1.5 shrink-0" />
                 <span className="truncate">Learning Path</span>
-                <span className="ml-auto bg-primary-container/10 text-primary-container text-[10px] px-1.5 py-0.2 rounded font-bold">
-                  60%
-                </span>
               </Link>
             </div>
           </div>
@@ -77,4 +92,3 @@ export function ChannelSidebar() {
     </aside>
   );
 }
-
