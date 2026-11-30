@@ -37,6 +37,11 @@ if (!isMock) {
 const realAuth = !isMock
   ? betterAuth({
       database: mongodbAdapter(db, { client }),
+      trustedOrigins: [
+        "http://localhost:3000",
+        "https://*.vercel.app",
+        ...(process.env.BETTER_AUTH_URL ? [process.env.BETTER_AUTH_URL] : []),
+      ],
       emailAndPassword: {
         enabled: true,
         minPasswordLength: 8,
